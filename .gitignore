@@ -1,0 +1,28 @@
+# Dependencies and build output
+node_modules/
+vendor/
+dist/
+coverage/
+playwright-report/
+test-results/
+
+# Local configuration and generated files
+.env
+.env.*
+!.env.example
+*.local
+*.log
+*.pid
+.DS_Store
+
+# Reference material and database backups
+/resources/
+*.sql.gz
+*.dump
+*.bak
+
+# Runtime uploads
+/backend/uploads/profiles/*
+/backend/uploads/services/*
+!/backend/uploads/profiles/.gitkeep
+!/backend/uploads/services/.gitkeep

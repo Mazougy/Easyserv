@@ -1,0 +1,26 @@
+{
+  "name": "easyserv/api",
+  "description": "EasyServ PHP REST API",
+  "type": "project",
+  "require": {
+    "php": "^8.4",
+    "ext-fileinfo": "*",
+    "ext-mbstring": "*",
+    "ext-pdo": "*",
+    "ext-pdo_mysql": "*",
+    "firebase/php-jwt": "^7.0",
+    "vlucas/phpdotenv": "^5.6"
+  },
+  "autoload": {
+    "psr-4": {
+      "EasyServ\\": "src/"
+    }
+  },
+  "config": {
+    "platform": {
+      "php": "8.4.0",
+      "ext-pdo_mysql": "8.4.0"
+    },
+    "sort-packages": true
+  }
+}
