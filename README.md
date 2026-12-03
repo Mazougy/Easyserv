@@ -1,166 +1,43 @@
+<img src="frontend/public/easyserv-mark.webp" alt="EasyServ emblem" width="64" align="right">
+
 # EasyServ
 
-**A local service marketplace connecting clients with service providers.**
+EasyServ is a local services marketplace built as a university project. It brings service discovery, booking, and reviews into one place.
 
-EasyServ is a web application developed as part of a university project at the Faculty of Sciences of Monastir.
+- Clients filter local offers by city, category, provider, or price, request a booking on an available day, and review completed work.
+- Providers publish listings with photos and weekly availability, accept or reject requests, and can book services from other providers.
+- Administrators monitor users, listings, bookings, and reviews. They can ban or unban accounts and remove inappropriate listings or reviews.
 
-It allows clients to discover local services, request bookings, and leave reviews. Providers can publish services and manage booking requests, while administrators monitor and moderate the platform.
+The React frontend uses React Router and calls a PHP 8.4 REST API over HTTP and JSON. The API uses JWT for authentication and PDO to access MySQL 8.4.
 
-## Features
+## Run locally
 
-- **User accounts:** Registration, login, and profile management.
-- **Provider accounts:** Become a provider and publish services.
-- **Service management:** Create, update, delete, and browse services.
-- **Service images:** Upload profile and service photos.
-- **Availability:** Define weekly working hours.
-- **Booking system:** Request, accept, reject, and manage bookings.
-- **Reviews:** Rate services and leave comments.
-- **Admin dashboard:** Monitor users, services, bookings, and reviews.
-- **Moderation:** Ban users and remove inappropriate services or reviews.
+Use Docker with Compose v2 and Node.js 20.x (20.19+) or 22.12 and newer.
 
-Providers can also book services offered by other providers.
+1. Clone the repository and copy the environment template.
 
-## Technologies
-
-| Frontend | Backend | Database |
-|---|---|---|
-| React | PHP | MySQL |
-| JavaScript | REST API | phpMyAdmin |
-| CSS | PDO | |
-
-**Other tools:** Postman, Visual Studio Code, Git, and GitHub.
-
-## Architecture
-
-```text
-React Frontend
-      |
-   HTTP / JSON
-      |
-  PHP REST API
-      |
-   PDO / SQL
-      |
-  MySQL Database
-```
-
-## Getting Started
-
-### Requirements
-
-- Docker
-- Docker Compose v2
-- Node.js 20.19+ 
-
-### 1. Clone the repository
-
-```bash
-git clone <your-repository-url>
+   git clone https://github.com/Mazougy/Easyserv.git EasyServ
 cd EasyServ
-```
-
-### 2. Configure environment variables
-
-```bash
 cp .env.example .env
-```
+2. Set DB_PASSWORD, MYSQL_ROOT_PASSWORD, and JWT_SECRET in .env. Generate a separate value for each with openssl rand -hex 32.
+3. Start PHP and MySQL, then run the frontend.
 
-Open `.env` and configure:
-
-- `DB_PASSWORD`
-- `MYSQL_ROOT_PASSWORD`
-- `JWT_SECRET`
-
-Generate secure secret values using:
-
-```bash
-openssl rand -hex 32
-```
-
-### 3. Start the backend and database
-
-```bash
-docker compose up -d --build --wait
-```
-
-Check the API:
-
-```bash
-curl http://127.0.0.1:8000/api/health
-```
-
-### 4. Start the frontend
-
-```bash
+   docker compose up -d --build --wait
 npm --prefix frontend ci
 npm --prefix frontend run dev
-```
 
-Open the application:
+   Compose imports the schema when it initializes a new database volume. To preview the homepage and navigation, run the two npm commands on their own. Open EasyServ · API health check
 
-**http://localhost:5173**
+### Try a booking
 
-### 5. Access phpMyAdmin
+Register two accounts and use separate browser sessions. With the first account, become a provider and publish a service with availability for today. With the second, request a booking. Accept and mark it complete as the provider, then submit a review as the client.
 
-```bash
-docker compose --profile admin up -d phpmyadmin
-```
+## Project guide
 
-Open:
-
-**http://localhost:8080**
-
-Use the database credentials configured in `.env`.
-
-## Create an Administrator
-
-Create an administrator account using:
-
-```bash
-docker compose exec api php bin/create-admin.php admin@example.test Admin EasyServ
-```
-
-The command creates an administrator account. Follow its password input instructions.
-
-## Demo Workflow
-
-1. Register a user account.
-2. Become a provider.
-3. Publish a service.
-4. Log in as another client.
-5. Request a booking.
-6. Accept or reject the booking as the provider.
-7. Complete the booking and submit a review.
-8. Log in as administrator to monitor the platform.
-
-## Project Structure
-
-```text
-EasyServ/
-├── frontend/       # React application
-├── backend/        # PHP REST API
-├── database/       # MySQL schema and migrations
-├── docs/           # API and testing documentation
-├── resources/      # Project references
-├── .env.example
-├── .gitignore
-└── README.md
-```
-
-## Documentation
-
-- [Reconstruction Notes](RECONSTRUCTION_NOTES.md)
-- [API Documentation](docs/API.md)
-- [Testing Guide](docs/TESTING.md)
+- frontend/ contains the React app, backend/ contains the PHP API, and database/ contains the MySQL schema and migrations.
+- Administrator setup, phpMyAdmin, demo data, and native installation. Setup guide
+- API reference · Testing guide · Reconstruction notes
 
 ## Author
 
-**Adam Marzougui**
-
-Computer Science Student  
-Faculty of Sciences of Monastir  
-Academic Year: 2025–2026
-
----
-
-*EasyServ: Making local services easier to find and book.*
+Adam Marzougui · Computer Science student, Faculty of Sciences of Monastir · 2025–2026
