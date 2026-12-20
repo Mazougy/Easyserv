@@ -9,6 +9,10 @@ import ServiceCard from '../components/ServiceCard'
 import { useResource } from '../hooks/useResource'
 import { usePageTitle } from '../hooks/usePageTitle'
 import illustration from '../assets/local-providers.webp'
+import clientPortrait from '../assets/client.webp'
+import providerPortrait from '../assets/provider.webp'
+import RotatingText from '../components/RotatingText'
+import Typewriter from '../components/Typewriter'
 
 const benefits = [
   { Icon: UserRoundCheck, title: 'Provider profiles' },
@@ -16,10 +20,17 @@ const benefits = [
   { Icon: Star, title: 'Client reviews' },
 ]
 
+const heroMessages = [
+  'Find trusted local providers, explore the services they offer, and manage your bookings in one place.',
+  'Plumbers, tutors, cleaners and more: request help near you in a few clicks.',
+  'Compare prices, availability and client reviews before you decide.',
+  'Offer your own skills and receive booking requests from people nearby.',
+]
+
 const steps = [
-  { Icon: Search, title: 'Find a service', description: 'Search by title, category, city, or price to find help nearby.' },
-  { Icon: UserRoundCheck, title: 'Choose a provider', description: 'See who offers the service, what they charge, and how clients rated their work.' },
-  { Icon: CalendarCheck, title: 'Request a booking', description: 'Pick an available day and track your request from your account.' },
+  { Icon: Search, title: 'Find', description: 'Search by category, city or price.' },
+  { Icon: UserRoundCheck, title: 'Choose', description: 'Compare providers, prices and reviews.' },
+  { Icon: CalendarCheck, title: 'Book', description: 'Pick a day and follow your request.' },
 ]
 
 const categories = [
@@ -48,8 +59,8 @@ export default function Home() {
     <div className="shell home">
       <section className="hero" aria-labelledby="hero-title">
         <div className="hero-copy">
-          <h1 id="hero-title">Local Services <span>Made Easy</span></h1>
-          <p>Find trusted local providers, explore the services they offer, and manage your bookings in one place.</p>
+          <h1 id="hero-title" aria-label="Local Services Made Easy"><Typewriter first="Local Services" second="Made Easy" /></h1>
+          <RotatingText items={heroMessages} className="hero-lead" />
           <div className="hero-actions actions">
             <Link to={user ? accountHome(user) : '/register'} className="button button--primary">
               {user ? 'Go to your account' : 'Get Started'} <ArrowRight size={20} aria-hidden="true" />
@@ -68,14 +79,19 @@ export default function Home() {
       </section>
 
       <section className="home-section" id="how-it-works" aria-labelledby="how-title">
-        <div className="section-heading"><h2 id="how-title">How it works</h2></div>
-        <div className="steps-grid">
-          {steps.map(({ Icon, title, description }) => (
-            <article className="step-card panel" key={title}>
+        <div className="section-heading"><h2 id="how-title">How it works</h2><p className="section-lead">Three simple steps, no paperwork.</p></div>
+        <ol className="steps-grid steps-track">
+          {steps.map(({ Icon, title, description }, position) => (
+            <li className="step-card panel" key={title}>
+              <span className="step-number" aria-hidden="true">{position + 1}</span>
               <span className="feature-icon"><Icon size={22} aria-hidden="true" /></span>
-              <div><h3>{title}</h3><p>{description}</p></div>
-            </article>
+              <h3>{title}</h3>
+              <p>{description}</p>
+            </li>
           ))}
+        </ol>
+        <div className="steps-cta">
+          <Link to="/services" className="button button--primary">Start exploring <ArrowRight size={18} aria-hidden="true" /></Link>
         </div>
       </section>
 
@@ -108,7 +124,18 @@ export default function Home() {
       </section>
 
       <section className="home-section why-section panel" id="why-easyserv" aria-labelledby="why-title">
-        <div><h2 id="why-title">Why EasyServ?</h2><p>Local help, with the details you need to choose and book confidently.</p></div>
+        <div className="why-intro">
+          <h2 id="why-title">Why EasyServ?</h2>
+          <p>Local help, with the details you need to choose and book confidently.</p>
+          <div className="why-roles">
+            <div className="why-role"><img src={clientPortrait} width="46" height="46" alt="" /><span><strong>Clients</strong>Find help and book a day.</span></div>
+            <div className="why-role"><img src={providerPortrait} width="46" height="46" alt="" /><span><strong>Providers</strong>Publish services and get requests.</span></div>
+          </div>
+          <div className="actions">
+            <Link to={user ? accountHome(user) : '/register'} className="button button--primary">{user ? 'Go to your account' : 'Create an account'}</Link>
+            <Link to="/services" className="button button--quiet">Browse services</Link>
+          </div>
+        </div>
         <div className="why-list">
           {reasons.map(({ Icon, title, description }) => (
             <div className="why-item" key={title}><Icon size={21} aria-hidden="true" /><div><h3>{title}</h3><p>{description}</p></div></div>

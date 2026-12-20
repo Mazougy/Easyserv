@@ -13,8 +13,8 @@
 }
 .hero-copy { display: grid; align-content: center; gap: 23px; min-width: 0; }
 .hero-copy h1 { font-size: clamp(3rem, 5.5vw, 5.65rem); line-height: 1.02; letter-spacing: -.063em; }
-.hero-copy h1 span { display: block; color: var(--light-accent); }
-.hero-copy > p { max-width: 46ch; color: var(--muted); font-size: clamp(1rem, 1.33vw, 1.19rem); line-height: 1.63; }
+.hero-copy h1 .accent { color: var(--light-accent); }
+.hero-copy > p, .hero-copy > .rotating-text { max-width: 46ch; color: var(--muted); font-size: clamp(1rem, 1.33vw, 1.19rem); line-height: 1.63; }
 .hero-actions { gap: 12px; }
 .hero-actions .button { min-height: 50px; padding-inline: clamp(12px, 2vw, 29px); font-size: .98rem; }
 .hero-actions .button--quiet { background: color-mix(in srgb, var(--hero), var(--text) 8%); }
@@ -178,4 +178,47 @@
   .brand-mark, .service-photo, .service-card, .avatar, .gallery-thumbs img { transition: none; }
   .service-card:hover, .service-card:hover .service-photo, .gallery-main:hover .service-photo,
   .person:hover .avatar, .avatar:hover, .gallery-thumbs button:hover img { transform: none; }
+}
+
+/* Typing title and rotating sentence */
+.typewriter { display: grid; }
+.typewriter > * { grid-area: 1 / 1; }
+.type-ghost { visibility: hidden; }
+.type-line { display: block; }
+.type-caret { display: inline-block; width: .06em; height: .9em; margin-left: .04em; vertical-align: -.08em; background: var(--light-accent); animation: caret-blink 1s steps(1) infinite; }
+.type-caret--idle { animation-duration: 1.2s; }
+@keyframes caret-blink { 50% { opacity: 0; } }
+
+.rotating-text { display: grid; }
+.rotating-text > span { grid-area: 1 / 1; opacity: 0; transform: translateY(10px); transition: opacity .6s ease, transform .6s ease; pointer-events: none; }
+.rotating-text > span.is-active { opacity: 1; transform: none; pointer-events: auto; }
+
+/* How it works */
+.section-lead { color: var(--muted); }
+.steps-track { list-style: none; padding: 0; margin: 0; counter-reset: none; }
+.steps-track .step-card { display: flex; flex-direction: column; align-items: flex-start; gap: 10px; position: relative; transition: transform .25s ease, border-color .25s ease; }
+.steps-track .step-card:hover { transform: translateY(-4px); border-color: var(--accent); }
+.steps-track .step-card h3 { font-size: 1.25rem; }
+.steps-track .step-card p { margin: 0; color: var(--muted); }
+.step-number { position: absolute; top: 12px; right: 18px; font-size: 3.4rem; font-weight: 800; line-height: 1; color: color-mix(in srgb, var(--accent) 22%, transparent); }
+.steps-track .step-card:not(:last-child)::after { content: ''; position: absolute; top: 50%; right: calc(-1 * clamp(14px, 1.6vw, 23px)); width: clamp(14px, 1.6vw, 23px); border-top: 2px dashed var(--accent); }
+.steps-cta { display: flex; justify-content: center; margin-top: 22px; }
+
+/* Why EasyServ */
+.why-intro { display: grid; align-content: start; gap: 16px; }
+.why-intro > p { margin: 0; }
+.why-roles { display: grid; gap: 10px; }
+.why-role { display: flex; align-items: center; gap: 12px; padding: 10px 12px; background: var(--inset); border: 1px solid var(--line-soft); border-radius: 14px; transition: transform .2s ease, border-color .2s ease; }
+.why-role:hover { transform: translateX(4px); border-color: var(--accent); }
+.why-role img { width: 46px; height: 46px; border-radius: 50%; object-fit: cover; flex: none; }
+.why-role span { display: grid; color: var(--muted); font-size: .9rem; }
+.why-role strong { color: var(--text); }
+
+@media (max-width: 760px) {
+  .steps-track .step-card:not(:last-child)::after { display: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .type-caret { animation: none; }
+  .rotating-text > span { transition: none; }
+  .steps-track .step-card:hover, .why-role:hover { transform: none; }
 }
