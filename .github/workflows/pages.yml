@@ -31,7 +31,7 @@ jobs:
         env:
           VITE_BASE: /${{ github.event.repository.name }}/
           # Public address of the hosted EasyServ API, e.g. https://easyserv-production.up.railway.app (repository variable, no trailing slash).
-          VITE_API_ORIGIN: ${{ vars.VITE_API_ORIGIN }}
+          VITE_API_ORIGIN: ${{ vars.VITE_API_ORIGIN || 'https://easyserv-production.up.railway.app' }}
       - name: Single-page app fallback for deep links
         run: cp frontend/dist/index.html frontend/dist/404.html
       - uses: actions/upload-pages-artifact@v3
