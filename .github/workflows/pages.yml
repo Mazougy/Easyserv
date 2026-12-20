@@ -30,7 +30,7 @@ jobs:
         run: npm --prefix frontend run build
         env:
           VITE_BASE: /${{ github.event.repository.name }}/
-          # Public address of the hosted EasyServ API (repository variable, no trailing slash).
+          # Public address of the hosted EasyServ API, e.g. https://easyserv-production.up.railway.app (repository variable, no trailing slash).
           VITE_API_ORIGIN: ${{ vars.VITE_API_ORIGIN }}
       - name: Single-page app fallback for deep links
         run: cp frontend/dist/index.html frontend/dist/404.html
