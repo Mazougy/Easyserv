@@ -14,6 +14,7 @@ export default function ProfileAvatar({ path, role = 'provider', size = 40 }) {
       width={size}
       height={size}
       alt=""
+      decoding="async"
       onError={event => { if (event.currentTarget.src !== new URL(fallback, window.location.href).href) event.currentTarget.src = fallback }}
     />
   )

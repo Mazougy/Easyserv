@@ -3,6 +3,7 @@ import { CalendarClock, Plus, X } from 'lucide-react'
 import { useAuth } from '../context/AuthContext'
 import { useResource } from '../hooks/useResource'
 import { days, timeLabel } from '../utils/format'
+import { prepareImage } from '../utils/image'
 import { Notice } from './Feedback'
 import { Field } from './FormField'
 import { ServicePhoto } from './ServiceCard'
@@ -90,20 +91,20 @@ export default function ServiceForm({ initial, onSaved }) {
       setError('A service can have up to six photos.')
       return
     }
-    if (files.some(file => file.size > 4 * 1024 * 1024 || file.size === 0)) {
-      setError('Choose photos between 1 byte and 4 MB.')
-      return
-    }
-
     const form = event.currentTarget
     const inputs = Object.fromEntries(new FormData(form))
-    const body = new FormData()
-    body.append('payload', JSON.stringify({ ...inputs, price: priceOnRequest ? null : inputs.price, availability: schedule, remove_image_ids: remove }))
-    for (const file of files) body.append('images[]', file, file.name)
 
     setBusy(true)
     lock.current = true
     try {
+      const photos = await Promise.all(files.map(prepareImage))
+      if (photos.some(file => file.size > 4 * 1024 * 1024 || file.size === 0)) {
+        setError('Choose photos between 1 byte and 4 MB.')
+        return
+      }
+      const body = new FormData()
+      body.append('payload', JSON.stringify({ ...inputs, price: priceOnRequest ? null : inputs.price, availability: schedule, remove_image_ids: remove }))
+      for (const file of photos) body.append('images[]', file, file.name)
       const service = await request(initial ? `/provider/services/${initial.id}` : '/provider/services', { method: initial ? 'PUT' : 'POST', body })
       if (!initial) {
         form.reset()
@@ -131,7 +132,7 @@ export default function ServiceForm({ initial, onSaved }) {
           <label className="check-label"><input type="checkbox" checked={priceOnRequest} onChange={event => setPriceOnRequest(event.target.checked)} /> Price on request</label>
         </div>
         <Field label="City"><input name="city" list={cityId} defaultValue={initial?.city} placeholder="Choose or type a city" maxLength={100} required /></Field>
-        <Field label="Service photos" hint={files.length ? `${files.length} new ${files.length === 1 ? 'photo' : 'photos'} selected.` : 'JPG, PNG, or WebP. Up to 6 photos, 4 MB each.'}>
+        <Field label="Service photos" hint={files.length ? `${files.length} new ${files.length === 1 ? 'photo' : 'photos'} selected.` : 'JPG, PNG, or WebP. Up to 6 photos. Large photos are resized automatically.'}>
           <input type="file" multiple accept="image/jpeg,image/png,image/webp" onChange={event => setFiles(Array.from(event.target.files))} />
         </Field>
         <Field label="Location 1"><input name="location_1" defaultValue={initial?.location_1 || ''} placeholder="Street or landmark" maxLength={200} /></Field>

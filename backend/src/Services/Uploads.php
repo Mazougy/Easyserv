@@ -66,7 +66,8 @@ final class Uploads
         $extension = pathinfo($path, PATHINFO_EXTENSION);
         header('Content-Type: ' . array_search($extension, self::TYPES, true));
         header('Content-Length: ' . filesize($file));
-        header('Cache-Control: no-store');
+        // File names are random, so browsers can safely keep a copy for a day instead of downloading it again.
+        header('Cache-Control: public, max-age=86400');
         if (!$head) {
             readfile($file);
         }

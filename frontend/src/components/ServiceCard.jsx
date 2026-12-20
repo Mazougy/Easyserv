@@ -8,7 +8,7 @@ import ProfileAvatar from './ProfileAvatar'
 export function ServicePhoto({ path, alt = '', lazy = true }) {
   const [failed, setFailed] = useState(null)
   return path && failed !== path
-    ? <img className="service-photo" src={uploadUrl(path)} alt={alt} loading={lazy ? 'lazy' : 'eager'} onError={() => setFailed(path)} />
+    ? <img className="service-photo" src={uploadUrl(path)} alt={alt} loading={lazy ? 'lazy' : 'eager'} decoding="async" onError={() => setFailed(path)} />
     : <div className="service-placeholder"><Wrench size={30} aria-hidden="true" /><span>No photo</span></div>
 }
 

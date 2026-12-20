@@ -10,6 +10,7 @@ import { usePageTitle } from '../hooks/usePageTitle'
 import { useResource } from '../hooks/useResource'
 import { PageHeading } from '../layouts/Workspace'
 import { useFormValidation } from '../hooks/useFormValidation'
+import { prepareImage } from '../utils/image'
 import { dateLabel, nameOf, titleCase } from '../utils/format'
 import { GOVERNORATES, identityRules } from '../utils/validation'
 
@@ -26,16 +27,23 @@ function AccountForms({ initial }) {
     const form = event.currentTarget
     if (!photo && !validate(form)) return
     const fields = new FormData(form)
-    const file = fields.get('photo')
     const section = photo ? 'photo' : 'profile'
     setFeedback({ section })
-    if (photo && (!file?.size || file.size > 4 * 1024 * 1024)) {
-      setFeedback({ section, error: 'Choose a JPG, PNG, or WebP photo up to 4 MB.' })
+    if (photo && !fields.get('photo')?.size) {
+      setFeedback({ section, error: 'Choose a JPG, PNG, or WebP photo.' })
       return
     }
 
     setBusy(section)
     try {
+      if (photo) {
+        const shrunk = await prepareImage(fields.get('photo'))
+        if (shrunk.size > 4 * 1024 * 1024) {
+          setFeedback({ section, error: 'This photo is still too large. Choose a smaller one.' })
+          return
+        }
+        fields.set('photo', shrunk, shrunk.name)
+      }
       const data = await request(photo ? '/profile/photo' : '/profile', {
         method: photo ? 'POST' : 'PUT',
         body: photo ? fields : Object.fromEntries(fields),
@@ -61,7 +69,7 @@ function AccountForms({ initial }) {
         <dl className="account-meta"><dt>Member since</dt><dd>{dateLabel(profile.created_at)}</dd></dl>
         {profile.reputation && <Rating summary={profile.reputation} />}
         <form className="stack" onSubmit={event => save(event, true)}>
-          <Field label="Profile photo" hint="JPG, PNG, or WebP. Maximum 4 MB."><input type="file" name="photo" accept="image/jpeg,image/png,image/webp" required /></Field>
+          <Field label="Profile photo" hint="JPG, PNG, or WebP. Large photos are resized automatically."><input type="file" name="photo" accept="image/jpeg,image/png,image/webp" required /></Field>
           {feedback.section === 'photo' && <><Notice>{feedback.error}</Notice><Notice tone="success">{feedback.success}</Notice></>}
           <button className="button button--quiet fit" type="submit" disabled={Boolean(busy)}><Camera size={17} aria-hidden="true" /> {busy === 'photo' ? 'Uploading…' : 'Upload profile photo'}</button>
         </form>
