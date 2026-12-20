@@ -20,4 +20,4 @@ RUN mkdir -p uploads/profiles uploads/services \
 
 USER www-data
 EXPOSE 8000
-CMD ["php", "-S", "0.0.0.0:8000", "-t", "public", "public/router.php"]
+CMD ["sh", "-c", "exec php -S 0.0.0.0:${PORT:-8000} -t public public/router.php"]
