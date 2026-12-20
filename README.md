@@ -1,12 +1,41 @@
-<img src="frontend/public/easyserv-mark.webp" alt="EasyServ emblem" width="64" align="right">
+<div align="center">
+
+<img src="frontend/public/easyserv-mark.webp" alt="EasyServ emblem" width="84">
 
 # EasyServ
 
-EasyServ is a local services marketplace built as a university project. It brings service discovery, booking, and reviews into one place.
+**Local services made easy: find, book and review trusted providers near you.**
+
+[**Live demo**](https://mazougy.github.io/Easyserv/) · [API reference](docs/API.md) · [Setup guide](docs/SETUP.md)
+
+![React](https://img.shields.io/badge/React-19-61DAFB?logo=react&logoColor=white)
+![Vite](https://img.shields.io/badge/Vite-7-646CFF?logo=vite&logoColor=white)
+![PHP](https://img.shields.io/badge/PHP-8.4-777BB4?logo=php&logoColor=white)
+![MySQL](https://img.shields.io/badge/MySQL-8.4-4479A1?logo=mysql&logoColor=white)
+![Hosted on](https://img.shields.io/badge/hosted%20on-GitHub%20Pages%20%2B%20Railway-181717?logo=github)
+
+<img src="docs/screenshots/home.jpg" alt="EasyServ homepage" width="860">
+
+</div>
+
+EasyServ is a local services marketplace built as a university project at the Faculty of Sciences of Monastir. It brings service discovery, booking, and reviews into one place.
 
 - **Clients** filter local offers by city, category, provider, or price, request a booking on an available day, and review completed work.
 - **Providers** publish listings with photos and weekly availability, accept or reject requests, and can book services from other providers.
 - **Administrators** monitor users, listings, bookings, and reviews. They can ban or unban accounts and remove inappropriate listings or reviews.
+
+## Highlights
+
+- **Simple booking flow**: find a service, compare providers and reviews, pick an available day, then follow the request until it is completed.
+- **Checked forms**: names accept letters only, emails must be valid, phone numbers must be Tunisian (8 digits, optional `+216`), and the city is chosen from the 24 Tunisian governorates. The same rules run in the browser and on the API.
+- **Reviews tied to real bookings**: only a completed booking can be reviewed, once.
+- **Polished interface**: dark and light themes, a typing hero title, smooth button, image and logo effects, and reduced motion support.
+- **Secure by default**: hashed passwords, JWT sessions that can be revoked, role and ownership checks, prepared SQL statements, and validated image uploads.
+
+<p align="center">
+  <img src="docs/screenshots/how-it-works.jpg" alt="How it works: Find, Choose, Book" width="420">
+  <img src="docs/screenshots/register-validation.jpg" alt="Registration form with validation messages" width="300">
+</p>
 
 ## Architecture
 
@@ -57,16 +86,20 @@ Use Docker with Compose v2 and Node.js 20.x (20.19+) or 22.12 and newer.
 
 Register two accounts and use separate browser sessions. With the first account, become a provider and publish a service with availability for today. With the second, request a booking. Accept and mark it complete as the provider, then submit a review as the client.
 
-## Publish the frontend on GitHub Pages
+## Deployment
 
-GitHub Pages serves static files only, so it hosts the React frontend while the PHP API and MySQL run on a separate host.
+The live site is split across two hosts:
 
-1. In the repository, open **Settings → Pages** and set **Source** to **GitHub Actions**.
-2. Deploy the API somewhere with HTTPS and add `https://mazougy.github.io` to its `CORS_ORIGINS`.
-3. Under **Settings → Secrets and variables → Actions → Variables**, create `VITE_API_ORIGIN` with the API address, without a trailing slash.
-4. Push to `main` or run the **Deploy frontend to GitHub Pages** workflow. The site appears at `https://mazougy.github.io/Easyserv/`.
+| Part | Host | Notes |
+| --- | --- | --- |
+| React frontend | GitHub Pages, `https://mazougy.github.io/Easyserv/` | Built and published by `.github/workflows/pages.yml` on every push that changes `frontend/`. |
+| PHP API | Railway service with root directory `backend` | Built from `backend/Dockerfile`. Listens on Railway's `PORT`. |
+| MySQL 8.4 | Railway service with a volume at `/var/lib/mysql` | The API creates the tables on an empty database at startup (`backend/bin/install-schema.php`). |
+| Uploaded photos | Railway volume at `/app/uploads` | Without a volume, photos are lost on redeploy. |
 
-Without `VITE_API_ORIGIN`, the pages load but sign-in and listings cannot reach an API.
+**Frontend.** In **Settings → Pages**, set **Source** to **GitHub Actions**. The workflow reads the API address from the repository variable `VITE_API_ORIGIN` and falls back to the production API when it is not set.
+
+**API.** Set these variables on the Railway service: `DB_HOST`, `DB_PORT`, `DB_NAME`, `DB_USER`, `DB_PASSWORD`, `JWT_SECRET` (at least 32 characters), `CORS_ORIGINS=https://mazougy.github.io`, and `APP_TIMEZONE=Africa/Tunis`. Create the first administrator from a shell inside the container with `php bin/create-admin.php`. [Setup guide](docs/SETUP.md)
 
 ## Project guide
 
