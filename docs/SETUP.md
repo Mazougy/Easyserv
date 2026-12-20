@@ -16,6 +16,8 @@ unset EASYSERV_ADMIN_PASSWORD
 
 Sign in through EasyServ to open the administration dashboard.
 
+On a host without a shell, such as Railway, set `ADMIN_EMAIL` and `ADMIN_PASSWORD` (and optionally `ADMIN_FIRST_NAME` and `ADMIN_LAST_NAME`) on the API service and redeploy. The container creates the administrator at startup when none exists yet. Remove `ADMIN_PASSWORD` after the first sign-in.
+
 ## phpMyAdmin and local storage
 
 Start phpMyAdmin and sign in with `DB_USER` and `DB_PASSWORD` from `.env`. [Open phpMyAdmin](http://127.0.0.1:8080)

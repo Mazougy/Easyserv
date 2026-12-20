@@ -21,4 +21,4 @@ RUN mkdir -p uploads/profiles uploads/services \
 
 USER www-data
 EXPOSE 8000
-CMD ["sh", "-c", "mkdir -p uploads/profiles uploads/services; php bin/install-schema.php || echo 'Schema check failed; starting anyway.'; exec php -S 0.0.0.0:${PORT:-8000} -t public public/router.php"]
+CMD ["sh", "-c", "mkdir -p uploads/profiles uploads/services; php bin/install-schema.php || echo 'Schema check failed; starting anyway.'; php bin/ensure-admin.php || echo 'Administrator setup skipped.'; exec php -S 0.0.0.0:${PORT:-8000} -t public public/router.php"]
