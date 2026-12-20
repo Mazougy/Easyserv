@@ -10,6 +10,7 @@ export default defineConfig(({ mode }) => {
   const proxy = { '/api': target, '/uploads': target }
 
   return {
+    base: process.env.VITE_BASE || '/',
     envDir,
     define: { 'import.meta.env.EASYSERV_TIMEZONE': JSON.stringify(APP_TIMEZONE) },
     plugins: [react()],

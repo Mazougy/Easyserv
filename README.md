@@ -57,6 +57,17 @@ Use Docker with Compose v2 and Node.js 20.x (20.19+) or 22.12 and newer.
 
 Register two accounts and use separate browser sessions. With the first account, become a provider and publish a service with availability for today. With the second, request a booking. Accept and mark it complete as the provider, then submit a review as the client.
 
+## Publish the frontend on GitHub Pages
+
+GitHub Pages serves static files only, so it hosts the React frontend while the PHP API and MySQL run on a separate host.
+
+1. In the repository, open **Settings → Pages** and set **Source** to **GitHub Actions**.
+2. Deploy the API somewhere with HTTPS and add `https://mazougy.github.io` to its `CORS_ORIGINS`.
+3. Under **Settings → Secrets and variables → Actions → Variables**, create `VITE_API_ORIGIN` with the API address, without a trailing slash.
+4. Push to `main` or run the **Deploy frontend to GitHub Pages** workflow. The site appears at `https://mazougy.github.io/Easyserv/`.
+
+Without `VITE_API_ORIGIN`, the pages load but sign-in and listings cannot reach an API.
+
 ## Project guide
 
 - `frontend/` contains the React app, `backend/` contains the PHP API, and `database/` contains the MySQL schema and migrations.
