@@ -156,13 +156,11 @@
 @keyframes logo-spin { to { transform: rotate(360deg); } }
 
 /* Only opacity and transform are animated, so the browser can run these on the GPU without repainting. */
-.hero-art { animation: image-float 7s ease-in-out 1s infinite; will-change: transform; }
-.hero-art img { animation: image-rise .9s cubic-bezier(.2, .8, .2, 1) both; backface-visibility: hidden; }
+.hero-art img { animation: image-rise .9s cubic-bezier(.2, .8, .2, 1) both; }
 @keyframes image-rise { from { opacity: 0; transform: translate3d(0, 24px, 0) scale(.97); } to { opacity: 1; transform: translate3d(0, 0, 0); } }
-@keyframes image-float { 0%, 100% { transform: translate3d(0, 0, 0); } 50% { transform: translate3d(0, -6px, 0); } }
 
 .service-card-image, .gallery-main { overflow: hidden; }
-.service-photo { transition: transform .6s cubic-bezier(.2, .8, .2, 1); animation: image-fade .6s ease both; will-change: transform; backface-visibility: hidden; }
+.service-photo { transition: transform .6s cubic-bezier(.2, .8, .2, 1); animation: image-fade .6s ease both; }
 .service-card:hover .service-photo, .gallery-main:hover .service-photo { transform: scale(1.06); }
 @keyframes image-fade { from { opacity: 0; } to { opacity: 1; } }
 
@@ -175,7 +173,7 @@
 .gallery-thumbs button:hover img { transform: scale(1.1); }
 
 @media (prefers-reduced-motion: reduce) {
-  .brand-mark, .hero-art, .hero-art img, .service-photo { animation: none; }
+  .brand-mark, .hero-art img, .service-photo { animation: none; }
   .brand-mark, .service-photo, .service-card, .avatar, .gallery-thumbs img { transition: none; }
   .service-card:hover, .service-card:hover .service-photo, .gallery-main:hover .service-photo,
   .person:hover .avatar, .avatar:hover, .gallery-thumbs button:hover img { transform: none; }
