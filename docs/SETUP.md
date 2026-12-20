@@ -51,10 +51,10 @@ CREATE USER 'easyserv'@'127.0.0.1' IDENTIFIED BY '<your-local-database-password>
 GRANT SELECT, INSERT, UPDATE, DELETE ON easyserv.* TO 'easyserv'@'127.0.0.1';
 ```
 
-Use an administrator account to import the schema through phpMyAdmin or the MySQL CLI. Configure `DB_HOST`, `DB_PORT`, `DB_NAME`, `DB_USER`, `DB_PASSWORD`, and `JWT_SECRET` in the root `.env`. The PHP process needs write access to `backend/uploads/profiles` and `backend/uploads/services`. [Database schema](../database/schema.sql)
+Use an administrator account to import the schema through phpMyAdmin or the MySQL CLI. Configure `DB_HOST`, `DB_PORT`, `DB_NAME`, `DB_USER`, `DB_PASSWORD`, and `JWT_SECRET` in the root `.env`. The PHP process needs write access to `backend/uploads/profiles` and `backend/uploads/services`. [Database schema](../backend/database/schema.sql)
 
 ```bash
-mysql -u root -p easyserv < database/schema.sql
+mysql -u root -p easyserv < backend/database/schema.sql
 composer --working-dir=backend install
 php -d display_errors=0 -d upload_max_filesize=4M -d post_max_size=26M \
   -S 127.0.0.1:8000 -t backend/public backend/public/router.php
@@ -62,7 +62,7 @@ php -d display_errors=0 -d upload_max_filesize=4M -d post_max_size=26M \
 
 Start the React app with the README commands. For native administrator setup, use the password pipeline above with `php backend/bin/create-admin.php admin@example.test Admin EasyServ` in place of `docker compose exec`.
 
-If you have a legacy database with the original three booking statuses, back it up and review its schema before applying the migration that adds `completed`. [Booking completion migration](../database/migrations/001_booking_completion.sql)
+If you have a legacy database with the original three booking statuses, back it up and review its schema before applying the migration that adds `completed`. [Booking completion migration](../backend/database/migrations/001_booking_completion.sql)
 
 ## Production build
 

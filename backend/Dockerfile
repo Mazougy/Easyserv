@@ -15,9 +15,10 @@ COPY --from=dependencies /app/vendor/ vendor/
 COPY src/ src/
 COPY public/ public/
 COPY bin/ bin/
+COPY database/ database/
 RUN mkdir -p uploads/profiles uploads/services \
     && chown -R www-data:www-data uploads
 
 USER www-data
 EXPOSE 8000
-CMD ["sh", "-c", "exec php -S 0.0.0.0:${PORT:-8000} -t public public/router.php"]
+CMD ["sh", "-c", "php bin/install-schema.php || echo 'Schema check failed; starting anyway.'; exec php -S 0.0.0.0:${PORT:-8000} -t public public/router.php"]

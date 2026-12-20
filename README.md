@@ -19,7 +19,7 @@ flowchart LR
 
 - **React and React Router** organize the marketplace, account, provider, and admin pages. The interface uses JavaScript, HTML, and CSS. A shared API client sends JSON requests and uses multipart forms for photo uploads.
 - **PHP 8.4** handles requests through REST controllers and middleware. The API validates input, verifies JWT bearer tokens with `firebase/php-jwt`, and checks roles and ownership on protected routes. Passwords are hashed before storage.
-- **MySQL 8.4** links users, service listings, weekly availability, bookings, and reviews through foreign keys. Profile and service photos live in `backend/uploads/`. MySQL stores their relative paths. [Database schema](database/schema.sql)
+- **MySQL 8.4** links users, service listings, weekly availability, bookings, and reviews through foreign keys. Profile and service photos live in `backend/uploads/`. MySQL stores their relative paths. [Database schema](backend/database/schema.sql)
 
 When a client requests a booking, React sends the service ID and date to `POST /api/bookings`. PHP checks the provider’s availability and creates a pending booking in MySQL.
 
@@ -70,7 +70,7 @@ Without `VITE_API_ORIGIN`, the pages load but sign-in and listings cannot reach 
 
 ## Project guide
 
-- `frontend/` contains the React app, `backend/` contains the PHP API, and `database/` contains the MySQL schema and migrations.
+- `frontend/` contains the React app, `backend/` contains the PHP API, which also holds the MySQL schema and migrations in `backend/database/`.
 - Administrator setup, phpMyAdmin, demo data, and native installation. [Setup guide](docs/SETUP.md)
 - [API reference](docs/API.md) · [Testing guide](docs/TESTING.md) · [Reconstruction notes](RECONSTRUCTION_NOTES.md)
 
