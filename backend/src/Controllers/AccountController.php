@@ -17,6 +17,8 @@ use Throwable;
 
 final class AccountController
 {
+    private const PLACEHOLDER_HASH = '$2y$12$4vx2jE3ds0dopO8ZTG9lk.L0ySW8cYJEHjPBzsH9iO6.1KzQq3QJO';
+
     public function __construct(
         private readonly Users $users,
         private readonly Auth $auth,
@@ -41,7 +43,9 @@ final class AccountController
         }
 
         $record = $this->users->credentials($email);
-        if ($record === null || !password_verify($password, $record['password_hash'])) {
+        // Verify against a throwaway hash for unknown emails so response time does not reveal which accounts exist.
+        $hash = $record['password_hash'] ?? self::PLACEHOLDER_HASH;
+        if (!password_verify($password, $hash) || $record === null) {
             throw new ApiException(401, 'The email or password is incorrect.', 'invalid_credentials');
         }
         if ((bool) $record['is_banned']) {
