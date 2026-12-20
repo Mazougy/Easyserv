@@ -17,12 +17,12 @@ Errors use `success: false`, a user-facing message, and `data: null`. Authentica
 | Method and path | Access and request |
 | --- | --- |
 | `GET /health` | Public MySQL connectivity check |
-| `POST /auth/register` | Public. Send `name` (last name), `prenom` (first name), `email`, `password`, optional `phone` and `city`. |
+| `POST /auth/register` | Public. Send `name` (last name), `prenom` (first name), `email`, `password`, `phone` (a Tunisian number, stored as `+216 XX XXX XXX`) and `city` (one of the 24 Tunisian governorates from `GET /catalog`). Names accept letters only. |
 | `POST /auth/login` | Public. Send `email` and `password`. Returns `token` and `user`. |
 | `GET /auth/me` | Signed-in user |
 | `POST /auth/logout` | Signed-in user. Revokes issued tokens for this account. |
 | `GET /profile` | Client or provider |
-| `PUT /profile` | Client or provider. Send the name, email, and optional phone, city, and bio fields. |
+| `PUT /profile` | Client or provider. Send the name, email, Tunisian phone, governorate, and optional bio fields. |
 | `POST /profile/photo` | Client or provider. Send a multipart file in `photo`. |
 | `POST /profile/become-provider` | Client setup with `bio`. A provider retains client access. |
 | `GET /providers/{id}` | Public provider profile and rating summary |

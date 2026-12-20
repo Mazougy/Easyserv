@@ -141,11 +141,11 @@ final class AccountController
     private static function identityFields(array $body): array
     {
         return [
-            'name' => Validate::text($body, 'name', 'Last name', 50, true),
-            'prenom' => Validate::text($body, 'prenom', 'First name', 50, true),
+            'name' => Validate::personName($body, 'name', 'Last name'),
+            'prenom' => Validate::personName($body, 'prenom', 'First name'),
             'email' => Validate::email($body),
-            'phone' => Validate::phone($body),
-            'city' => Validate::text($body, 'city', 'City', 100),
+            'phone' => Validate::tunisianPhone($body),
+            'city' => Validate::governorate($body),
         ];
     }
 }

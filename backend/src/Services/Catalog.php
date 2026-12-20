@@ -16,6 +16,11 @@ final class Catalog
         'Photography', 'Private Lessons', 'Translation', 'Event Decoration', 'Delivery Service',
         'Handyman', 'Beauty Care', 'Gardening',
     ];
+    public const GOVERNORATES = [
+        'Ariana', 'Béja', 'Ben Arous', 'Bizerte', 'Gabès', 'Gafsa', 'Jendouba', 'Kairouan',
+        'Kasserine', 'Kébili', 'Kef', 'Mahdia', 'Manouba', 'Médenine', 'Monastir', 'Nabeul',
+        'Sfax', 'Sidi Bouzid', 'Siliana', 'Sousse', 'Tataouine', 'Tozeur', 'Tunis', 'Zaghouan',
+    ];
     public const CITIES = ['Monastir Centre', 'Skanes', 'Ksar Hellal', 'Moknine', 'Sahline', 'Jemmal', 'Sousse', 'Tunis'];
 
     private const GROUPS = [

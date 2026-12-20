@@ -4,7 +4,21 @@ import { Field } from '../components/FormField'
 import { Notice } from '../components/Feedback'
 import { accountHome, useAuth } from '../context/AuthContext'
 import { usePageTitle } from '../hooks/usePageTitle'
+import { useFormValidation } from '../hooks/useFormValidation'
 import { api } from '../services/api'
+import {
+  GOVERNORATES, identityRules, validateConfirm, validateEmail, validatePassword,
+} from '../utils/validation'
+
+const loginRules = {
+  email: validateEmail,
+  password: value => (value ? '' : 'Password is required.'),
+}
+const registerRules = {
+  ...identityRules,
+  password: validatePassword,
+  confirm: (value, values) => validateConfirm(values.password, value),
+}
 
 export function Login() {
   usePageTitle('Login')
@@ -13,10 +27,12 @@ export function Login() {
   const navigate = useNavigate()
   const [error, setError] = useState('')
   const [busy, setBusy] = useState(false)
+  const { errors, validate, checkField } = useFormValidation(loginRules)
 
   async function submit(event) {
     event.preventDefault()
-    const credentials = Object.fromEntries(new FormData(event.currentTarget))
+    const credentials = validate(event.currentTarget)
+    if (!credentials) return
     setError('')
     setBusy(true)
     try {
@@ -35,9 +51,9 @@ export function Login() {
   return (
     <>
       <div className="auth-heading"><h1>Welcome back</h1><p>Sign in to manage your profile and bookings.</p></div>
-      <form className="stack auth-form" onSubmit={submit}>
-        <Field label="Email"><input name="email" type="email" autoComplete="email" maxLength={254} placeholder="you@example.com" defaultValue={state?.email || ''} required /></Field>
-        <Field label="Password"><input name="password" type="password" autoComplete="current-password" maxLength={72} placeholder="Enter your password" required /></Field>
+      <form className="stack auth-form" onSubmit={submit} onBlur={checkField} noValidate>
+        <Field label="Email" error={errors.email}><input name="email" type="email" autoComplete="email" maxLength={254} placeholder="name@gmail.com" defaultValue={state?.email || ''} /></Field>
+        <Field label="Password" error={errors.password}><input name="password" type="password" autoComplete="current-password" maxLength={72} placeholder="Enter your password" /></Field>
         <Notice tone="success">{state?.registered && 'Account created. Sign in to continue.'}</Notice>
         <Notice>{error || reason}</Notice>
         <button type="submit" className="button button--primary" disabled={busy}>{busy ? 'Signing in…' : 'Sign in'}</button>
@@ -52,10 +68,13 @@ export function Register() {
   const navigate = useNavigate()
   const [error, setError] = useState('')
   const [busy, setBusy] = useState(false)
+  const { errors, validate, checkField } = useFormValidation(registerRules)
 
   async function submit(event) {
     event.preventDefault()
-    const values = Object.fromEntries(new FormData(event.currentTarget))
+    const form = validate(event.currentTarget)
+    if (!form) return
+    const { confirm: _confirm, ...values } = form
     setError('')
     setBusy(true)
     try {
@@ -71,16 +90,24 @@ export function Register() {
   return (
     <>
       <div className="auth-heading"><h1>Create your account</h1><p>Join EasyServ to request local services.</p></div>
-      <form className="stack auth-form" onSubmit={submit}>
+      <form className="stack auth-form" onSubmit={submit} onBlur={checkField} noValidate>
         <div className="form-grid">
-          <Field label="First name"><input name="prenom" autoComplete="given-name" maxLength={50} required /></Field>
-          <Field label="Last name"><input name="name" autoComplete="family-name" maxLength={50} required /></Field>
+          <Field label="First name" error={errors.prenom}><input name="prenom" autoComplete="given-name" maxLength={50} /></Field>
+          <Field label="Last name" error={errors.name}><input name="name" autoComplete="family-name" maxLength={50} /></Field>
         </div>
-        <Field label="Email"><input name="email" type="email" autoComplete="email" maxLength={254} placeholder="you@example.com" required /></Field>
-        <Field label="Password" hint="Use at least 8 characters."><input name="password" type="password" minLength={8} maxLength={72} autoComplete="new-password" required /></Field>
+        <Field label="Email" error={errors.email}><input name="email" type="email" autoComplete="email" maxLength={254} placeholder="name@gmail.com" /></Field>
         <div className="form-grid">
-          <Field label="Phone (optional)"><input name="phone" type="tel" maxLength={30} autoComplete="tel" /></Field>
-          <Field label="City (optional)"><input name="city" maxLength={100} autoComplete="address-level2" /></Field>
+          <Field label="Phone" hint="Tunisian number, e.g. +216 22 123 456." error={errors.phone}><input name="phone" type="tel" inputMode="tel" maxLength={30} autoComplete="tel" placeholder="+216 22 123 456" /></Field>
+          <Field label="City" error={errors.city}>
+            <select name="city" autoComplete="address-level1" defaultValue="">
+              <option value="" disabled>Select your governorate</option>
+              {GOVERNORATES.map(governorate => <option key={governorate} value={governorate}>{governorate}</option>)}
+            </select>
+          </Field>
+        </div>
+        <div className="form-grid">
+          <Field label="Password" hint="Use at least 8 characters." error={errors.password}><input name="password" type="password" maxLength={72} autoComplete="new-password" /></Field>
+          <Field label="Confirm password" error={errors.confirm}><input name="confirm" type="password" maxLength={72} autoComplete="new-password" /></Field>
         </div>
         <Notice>{error}</Notice>
         <button className="button button--primary" type="submit" disabled={busy}>{busy ? 'Creating account…' : 'Register'}</button>

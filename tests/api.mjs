@@ -40,8 +40,8 @@ async function call(path, { status = 200, method = 'GET', body, token } = {}) {
 
 async function account(firstName) {
   const profile = {
-    prenom: firstName, name: `QA ${run}`, email: `${firstName.toLowerCase()}-${run}@qa.easyserv.test`,
-    password, phone: '+216 22 123 456', city: 'Monastir Centre',
+    prenom: firstName, name: 'Tester', email: `${firstName.toLowerCase()}-${run}@qa.easyserv.test`,
+    password, phone: '+216 22 123 456', city: 'Monastir',
   }
   const { data } = await call('/auth/register', { method: 'POST', body: { ...profile, role: 'admin' }, status: 201 })
   assert.equal(data.role, 'client')
@@ -95,8 +95,8 @@ const signature = createHmac('sha256', secret).update(`${header}.${payload}`).di
 const expired = await call('/profile', { status: 401, token: `${header}.${payload}.${signature}` })
 assert.equal(expired.code, 'session_expired')
 
-const update = await call('/profile', { token: provider.token, method: 'PUT', body: { ...provider.profile, bio: 'Restoring household furniture.', city: 'Skanes', role: 'admin' } })
-assert.equal(update.data.city, 'Skanes')
+const update = await call('/profile', { token: provider.token, method: 'PUT', body: { ...provider.profile, bio: 'Restoring household furniture.', city: 'Sousse', role: 'admin' } })
+assert.equal(update.data.city, 'Sousse')
 assert.equal(update.data.role, 'client')
 
 const photoForm = photo => {
@@ -144,7 +144,7 @@ assert.notEqual(service.images[0].image_path, service.images[1].image_path)
 
 const publicListing = await call(`/services/${service.id}`)
 assert.equal(publicListing.data.provider_image, photo.data.profile_image)
-assert.equal(publicListing.data.provider_name, `Provider QA ${run}`)
+assert.equal(publicListing.data.provider_name, 'Provider Tester')
 assert.equal(publicListing.data.price, '42.50')
 assert.equal(publicListing.data.reputation.count, 0)
 const query = new URLSearchParams({ category: 'Home Repair', title: run, provider: 'Provider', city: fields.city, min_price: '42', max_price: '43' })
@@ -218,7 +218,7 @@ const { data: review } = await sendReview(booking.id, client.token, 5)
 await sendReview(booking.id, client.token, 4, 409)
 const { data: reviews } = await call(`/services/${service.id}/reviews`)
 assert.equal(reviews.items[0].rating, 5)
-assert.equal(reviews.items[0].reviewer, `Client QA ${run}`)
+assert.equal(reviews.items[0].reviewer, 'Client Tester')
 assert.deepEqual((await call(`/providers/${provider.user.id}`)).data.reputation, { average: 5, count: 1 })
 assert((await call('/bookings?view=received', { token: provider.token })).data.items.some(item => item.id === booking.id && item.status === 'completed'))
 console.log('Client and provider bookings, status transitions, notifications, and completed-booking reviews passed.')

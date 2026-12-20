@@ -33,6 +33,7 @@ final class ServiceController
         Response::success($data + [
             'categories' => array_values(array_unique([...Catalog::CATEGORIES, ...$data['available_categories']])),
             'city_suggestions' => Catalog::CITIES,
+            'governorates' => Catalog::GOVERNORATES,
         ]);
     }
 

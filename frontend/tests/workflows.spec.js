@@ -17,15 +17,19 @@ async function signIn(page, email, password) {
   await page.getByRole('button', { name: 'Sign in', exact: true }).click()
 }
 
+// Names accept letters only, so the numeric run suffix is spelled with letters.
+const lastNameOf = suffix => `QA ${String(suffix).replace(/\d/g, digit => 'abcdefghij'[digit])}`
+
 async function register(page, firstName, suffix, password) {
   const email = `${firstName.toLowerCase()}-${suffix}@browser.easyserv.test`
   await page.goto('/register')
   await page.getByLabel('First name').fill(firstName)
-  await page.getByLabel('Last name').fill(`QA ${suffix}`)
+  await page.getByLabel('Last name').fill(lastNameOf(suffix))
   await page.getByLabel('Email').fill(email)
-  await page.getByLabel('Password').fill(password)
-  await page.getByLabel('Phone (optional)').fill('+216 22 123 456')
-  await page.getByLabel('City (optional)').fill('Monastir Centre')
+  await page.getByLabel('Password', { exact: true }).fill(password)
+  await page.getByLabel('Confirm password').fill(password)
+  await page.getByLabel('Phone', { exact: true }).fill('+216 22 123 456')
+  await page.getByLabel('City', { exact: true }).selectOption('Monastir')
   await page.getByRole('button', { name: 'Register', exact: true }).click()
   await expect(page.getByText('Account created. Sign in to continue.')).toBeVisible()
   await signIn(page, email, password)
@@ -175,7 +179,7 @@ test('client, provider, provider-as-client, and administrator complete real work
     await provider.goto(servicePage)
     await expect(provider.getByText('This is your own service.')).toBeVisible()
     await provider.goto('/provider/bookings')
-    const firstRequest = provider.locator('.booking-card').filter({ hasText: `Leila QA ${suffix}` })
+    const firstRequest = provider.locator('.booking-card').filter({ hasText: `Leila ${lastNameOf(suffix)}` })
     await firstRequest.getByRole('link', { name: 'View booking details' }).click()
     await expect(provider).toHaveURL(/\/bookings\/\d+$/)
     await expect(provider.getByRole('heading', { name: 'Booking details' })).toBeVisible()
@@ -185,7 +189,7 @@ test('client, provider, provider-as-client, and administrator complete real work
     await provider.getByRole('dialog').getByRole('button', { name: 'Mark complete' }).click()
     await expect(provider.getByText('Booking completed.', { exact: true })).toBeVisible()
     await provider.getByRole('link', { name: 'Back to bookings' }).click()
-    const secondRequest = provider.locator('.booking-card').filter({ hasText: `Ilyes QA ${suffix}` })
+    const secondRequest = provider.locator('.booking-card').filter({ hasText: `Ilyes ${lastNameOf(suffix)}` })
     await secondRequest.getByRole('button', { name: 'Reject', exact: true }).click()
     await provider.getByRole('dialog').getByRole('button', { name: 'Reject booking' }).click()
     await expect(secondRequest.getByText('Rejected', { exact: true })).toBeVisible()
@@ -200,7 +204,7 @@ test('client, provider, provider-as-client, and administrator complete real work
     await expect(client.getByText('Review submitted.', { exact: true })).toBeVisible()
     await client.goto(servicePage)
     await expect(client.getByText('Excellent repair work, performed as agreed.')).toBeVisible()
-    await client.getByRole('link', { name: `Amira QA ${suffix}` }).click()
+    await client.getByRole('link', { name: `Amira ${lastNameOf(suffix)}` }).click()
     await expect(client).toHaveURL(/\/providers\/\d+$/)
     await expect(client.locator('.provider-profile').getByText('5.0 / 5', { exact: true })).toBeVisible()
     await client.close()
@@ -227,14 +231,14 @@ test('client, provider, provider-as-client, and administrator complete real work
 
     const sections = admin.getByRole('navigation', { name: 'Administration sections' })
     await sections.getByRole('link', { name: 'Bookings', exact: true }).click()
-    const bookingRow = admin.getByRole('row').filter({ hasText: `Leila QA ${suffix}` })
+    const bookingRow = admin.getByRole('row').filter({ hasText: `Leila ${lastNameOf(suffix)}` })
     await bookingRow.getByRole('link', { name: 'View' }).click()
     await expect(admin.getByRole('heading', { name: 'Booking details' })).toBeVisible()
     await expect(admin.getByRole('link', { name: service })).toBeVisible()
     await expect(admin.getByText(email)).toBeVisible()
 
     await sections.getByRole('link', { name: 'Reviews', exact: true }).click()
-    const reviewRow = admin.getByRole('row').filter({ hasText: `Leila QA ${suffix}` })
+    const reviewRow = admin.getByRole('row').filter({ hasText: `Leila ${lastNameOf(suffix)}` })
     await reviewRow.getByRole('button', { name: 'Remove review' }).click()
     await admin.getByRole('dialog').getByRole('button', { name: 'Remove review' }).click()
     await expect(reviewRow.getByText('Removed', { exact: true })).toBeVisible()

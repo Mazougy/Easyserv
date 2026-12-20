@@ -9,7 +9,9 @@ import { useAuth } from '../context/AuthContext'
 import { usePageTitle } from '../hooks/usePageTitle'
 import { useResource } from '../hooks/useResource'
 import { PageHeading } from '../layouts/Workspace'
+import { useFormValidation } from '../hooks/useFormValidation'
 import { dateLabel, nameOf, titleCase } from '../utils/format'
+import { GOVERNORATES, identityRules } from '../utils/validation'
 
 function AccountForms({ initial }) {
   const { request, updateUser } = useAuth()
@@ -17,10 +19,12 @@ function AccountForms({ initial }) {
   const [profile, setProfile] = useState(initial)
   const [busy, setBusy] = useState(null)
   const [feedback, setFeedback] = useState({ section: 'profile', success: state?.notice })
+  const { errors, validate, checkField } = useFormValidation(identityRules)
 
   async function save(event, photo = false) {
     event.preventDefault()
     const form = event.currentTarget
+    if (!photo && !validate(form)) return
     const fields = new FormData(form)
     const file = fields.get('photo')
     const section = photo ? 'photo' : 'profile'
@@ -68,15 +72,20 @@ function AccountForms({ initial }) {
 
       <section className="panel page-panel stack">
         <h2>Edit profile</h2>
-        <form className="stack" onSubmit={event => save(event)}>
+        <form className="stack" onSubmit={event => save(event)} onBlur={checkField} noValidate>
           <div className="form-grid">
-            <Field label="First name"><input name="prenom" autoComplete="given-name" maxLength={50} defaultValue={profile.prenom} required /></Field>
-            <Field label="Last name"><input name="name" autoComplete="family-name" maxLength={50} defaultValue={profile.name} required /></Field>
+            <Field label="First name" error={errors.prenom}><input name="prenom" autoComplete="given-name" maxLength={50} defaultValue={profile.prenom} /></Field>
+            <Field label="Last name" error={errors.name}><input name="name" autoComplete="family-name" maxLength={50} defaultValue={profile.name} /></Field>
           </div>
-          <Field label="Email"><input type="email" name="email" autoComplete="email" maxLength={254} defaultValue={profile.email} required /></Field>
+          <Field label="Email" error={errors.email}><input type="email" name="email" autoComplete="email" maxLength={254} defaultValue={profile.email} /></Field>
           <div className="form-grid">
-            <Field label="Phone"><input type="tel" name="phone" autoComplete="tel" maxLength={30} defaultValue={profile.phone || ''} /></Field>
-            <Field label="City"><input name="city" autoComplete="address-level2" maxLength={100} defaultValue={profile.city || ''} /></Field>
+            <Field label="Phone" hint="Tunisian number, e.g. +216 22 123 456." error={errors.phone}><input type="tel" name="phone" inputMode="tel" autoComplete="tel" maxLength={30} defaultValue={profile.phone || ''} /></Field>
+            <Field label="City" error={errors.city}>
+              <select name="city" autoComplete="address-level1" defaultValue={GOVERNORATES.includes(profile.city) ? profile.city : ''}>
+                <option value="" disabled>Select your governorate</option>
+                {GOVERNORATES.map(governorate => <option key={governorate} value={governorate}>{governorate}</option>)}
+              </select>
+            </Field>
           </div>
           <Field label="Bio"><textarea name="bio" maxLength={1200} rows={4} defaultValue={profile.bio || ''} /></Field>
           {feedback.section === 'profile' && <><Notice>{feedback.error}</Notice><Notice tone="success">{feedback.success}</Notice></>}

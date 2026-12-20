@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace EasyServ\Helpers;
 
 use DateTimeImmutable;
+use EasyServ\Services\Catalog;
 
 final class Validate
 {
@@ -27,10 +28,41 @@ final class Validate
         return $value;
     }
 
+    public static function personName(array $input, string $key, string $label): string
+    {
+        $value = (string) self::text($input, $key, $label, 50, true);
+        if (mb_strlen($value) < 2 || !preg_match("/^\p{L}[\p{L}\p{M} '.-]*$/u", $value)) {
+            throw new ApiException(422, "{$label} must contain at least 2 letters, with no digits or symbols.");
+        }
+        return $value;
+    }
+
+    public static function tunisianPhone(array $input, string $key = 'phone', string $label = 'Phone'): string
+    {
+        $value = (string) self::text($input, $key, $label, 30, true);
+        $digits = preg_replace('/\D/', '', $value);
+        if (preg_match('/^(?:00)?216(\d{8})$/', $digits, $match)) {
+            $digits = $match[1];
+        }
+        if (!preg_match('/^[2-579]\d{7}$/D', $digits) || !preg_match('/^(?:(?:\+|00)?216)?[\d ().-]+$/D', $value)) {
+            throw new ApiException(422, "{$label} must be a Tunisian number: 8 digits starting with 2, 3, 4, 5, 7 or 9, with an optional +216.");
+        }
+        return sprintf('+216 %s %s %s', substr($digits, 0, 2), substr($digits, 2, 3), substr($digits, 5, 3));
+    }
+
+    public static function governorate(array $input, string $key = 'city', string $label = 'City'): string
+    {
+        $value = (string) self::text($input, $key, $label, 100, true);
+        if (!in_array($value, Catalog::GOVERNORATES, true)) {
+            throw new ApiException(422, "Choose a {$label} from the list of Tunisian governorates.");
+        }
+        return $value;
+    }
+
     public static function email(array $input): string
     {
         $email = strtolower(self::text($input, 'email', 'Email', 254, true));
-        if (!filter_var($email, FILTER_VALIDATE_EMAIL)) {
+        if (!filter_var($email, FILTER_VALIDATE_EMAIL) || !str_contains(substr($email, (int) strrpos($email, '@') + 1), '.')) {
             throw new ApiException(422, 'Enter a valid email address.');
         }
         return $email;
