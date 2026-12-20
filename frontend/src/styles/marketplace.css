@@ -151,30 +151,31 @@
 }
 
 /* Logo and image effects */
-.brand-mark { animation: logo-spin 14s linear infinite; transition: filter .3s ease; }
-.brand:hover .brand-mark { animation-duration: 2.2s; filter: drop-shadow(0 0 10px color-mix(in srgb, var(--accent) 70%, transparent)); }
+.brand-mark { animation: logo-spin 14s linear infinite; transition: scale .35s cubic-bezier(.2, .8, .2, 1); will-change: transform; }
+.brand:hover .brand-mark { scale: 1.12; }
 @keyframes logo-spin { to { transform: rotate(360deg); } }
 
-.hero-art img { animation: image-rise .8s ease both, image-float 6s ease-in-out .8s infinite; transition: box-shadow .3s ease; }
-.hero-art img:hover { box-shadow: 0 26px 50px rgb(5 15 35 / 38%); }
-@keyframes image-rise { from { opacity: 0; transform: translateY(24px) scale(.97); } to { opacity: 1; transform: none; } }
-@keyframes image-float { 50% { transform: translateY(-8px); } }
+/* Only opacity and transform are animated, so the browser can run these on the GPU without repainting. */
+.hero-art { animation: image-float 7s ease-in-out 1s infinite; will-change: transform; }
+.hero-art img { animation: image-rise .9s cubic-bezier(.2, .8, .2, 1) both; backface-visibility: hidden; }
+@keyframes image-rise { from { opacity: 0; transform: translate3d(0, 24px, 0) scale(.97); } to { opacity: 1; transform: translate3d(0, 0, 0); } }
+@keyframes image-float { 0%, 100% { transform: translate3d(0, 0, 0); } 50% { transform: translate3d(0, -6px, 0); } }
 
 .service-card-image, .gallery-main { overflow: hidden; }
-.service-photo { transition: transform .5s ease, filter .5s ease; animation: image-fade .6s ease both; }
-.service-card:hover .service-photo, .gallery-main:hover .service-photo { transform: scale(1.08); filter: saturate(1.12) brightness(1.04); }
+.service-photo { transition: transform .6s cubic-bezier(.2, .8, .2, 1); animation: image-fade .6s ease both; will-change: transform; backface-visibility: hidden; }
+.service-card:hover .service-photo, .gallery-main:hover .service-photo { transform: scale(1.06); }
 @keyframes image-fade { from { opacity: 0; } to { opacity: 1; } }
 
-.service-card { transition: transform .25s ease, box-shadow .25s ease; }
-.service-card:hover { transform: translateY(-4px); box-shadow: 0 16px 32px rgb(0 0 0 / 26%); }
+.service-card { transition: transform .3s cubic-bezier(.2, .8, .2, 1); }
+.service-card:hover { transform: translateY(-4px); }
 
-.avatar { transition: transform .25s ease, box-shadow .25s ease; }
-.person:hover .avatar, .avatar:hover { transform: scale(1.12) rotate(-4deg); box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 45%, transparent); }
+.avatar { transition: transform .3s cubic-bezier(.2, .8, .2, 1); }
+.person:hover .avatar, .avatar:hover { transform: scale(1.1) rotate(-4deg); }
 .gallery-thumbs img { transition: transform .25s ease, opacity .25s ease; }
 .gallery-thumbs button:hover img { transform: scale(1.1); }
 
 @media (prefers-reduced-motion: reduce) {
-  .brand-mark, .hero-art img, .service-photo { animation: none; }
+  .brand-mark, .hero-art, .hero-art img, .service-photo { animation: none; }
   .brand-mark, .service-photo, .service-card, .avatar, .gallery-thumbs img { transition: none; }
   .service-card:hover, .service-card:hover .service-photo, .gallery-main:hover .service-photo,
   .person:hover .avatar, .avatar:hover, .gallery-thumbs button:hover img { transform: none; }
